@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo Pro - Organisez votre vie avec style</title>
+    
+    <!-- Meta tags pour SEO et sécurité -->
+    <meta name="description" content="Application de gestion de tâches moderne et sécurisée avec authentification">
+    <meta name="author" content="Todo Pro">
+    <meta name="robots" content="noindex, nofollow">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta http-equiv="X-Frame-Options" content="DENY">
+    <meta http-equiv="X-XSS-Protection" content="1; mode=block">
+    
+    <!-- PWA Meta tags -->
+    <meta name="theme-color" content="#6366f1">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Todo Pro">
+    
+    <!-- Favicons -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📋</text></svg>">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- CSS -->
+    <link href="styles.css" rel="stylesheet">
+    
+    <!-- Google OAuth -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+    <!-- Loader global -->
+    <div id="global-loader" class="global-loader">
+        <div class="loader-content">
+            <div class="loader-spinner"></div>
+            <p>Chargement...</p>
+        </div>
+    </div>
+
+    <!-- Authentication Container -->
+    <div id="auth-container" class="auth-container hidden">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h1>🚀 Todo Pro</h1>
+                <p>Organisez votre vie avec style et efficacité</p>
+            </div>
+
+            <!-- Login Form -->
+            <div id="login-form" class="auth-form">
+                <h2>Connexion</h2>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="loginEmail">Email</label>
+                        <input type="email" id="loginEmail" required autocomplete="email">
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Mot de passe</label>
+                        <input type="password" id="loginPassword" required autocomplete="current-password">
+                        <button type="button" class="password-toggle" onclick="togglePassword('loginPassword')">👁️</button>
+                    </div>
+                    <button type="submit" class="auth-btn primary">Se connecter</button>
+                </form>
+
+                <div class="auth-divider">
+                    <span>ou</span>
+                </div>
+
+                <div id="google-signin-btn" class="google-signin-btn">
+                    <div id="g_id_onload"
+                         data-client_id="VOTRE_GOOGLE_CLIENT_ID"
+                         data-callback="handleGoogleAuth"
+                         data-auto_prompt="false">
+                    </div>
+                    <div class="g_id_signin"
+                         data-type="standard"
+                         data-size="large"
+                         data-theme="outline"
+                         data-text="signin_with"
+                         data-shape="rectangular"
+                         data-logo_alignment="left">
+                    </div>
+                </div>
+
+                <div class="auth-links">
+                    <a href="#" onclick="showRegister()">Pas de compte ? S'inscrire</a>
+                    <a href="#" onclick="showForgotPassword()">Mot de passe oublié ?</a>
+                </div>
+            </div>
+
+            <!-- Register Form -->
+            <div id="register-form" class="auth-form hidden">
+                <h2>Inscription</h2>
+                <form id="registerForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="registerFirstName">Prénom</label>
+                            <input type="text" id="registerFirstName" required autocomplete="given-name">
+                        </div>
+                        <div class="form-group">
+                            <label for="registerLastName">Nom</label>
+                            <input type="text" id="registerLastName" required autocomplete="family-name">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerEmail">Email</label>
+                        <input type="email" id="registerEmail" required autocomplete="email">
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPassword">Mot de passe</label>
+                        <input type="password" id="registerPassword" required autocomplete="new-password">
+                        <button type="button" class="password-toggle" onclick="togglePassword('registerPassword')">👁️</button>
+                        <div class="password-strength">
+                            <div class="strength-bar">
+                                <div class="strength-fill"></div>
+                            </div>
+                            <div class="strength-text">Sécurité du mot de passe</div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirmer le mot de passe</label>
+                        <input type="password" id="confirmPassword" required autocomplete="new-password">
+                    </div>
+                    <button type="submit" class="auth-btn primary">S'inscrire</button>
+                </form>
+
+                <div class="auth-links">
+                    <a href="#" onclick="showLogin()">Déjà un compte ? Se connecter</a>
+                </div>
+            </div>
+
+            <!-- Forgot Password Form -->
+            <div id="forgot-password-form" class="auth-form hidden">
+                <h2>Mot de passe oublié</h2>
+                <p>Entrez votre email pour recevoir un lien de réinitialisation</p>
+                <form id="forgotPasswordForm">
+                    <div class="form-group">
+                        <label for="forgotEmail">Email</label>
+                        <input type="email" id="forgotEmail" required>
+                    </div>
+                    <button type="submit" class="auth-btn primary">Envoyer le lien</button>
+                </form>
+
+                <div class="auth-links">
+                    <a href="#" onclick="showLogin()">Retour à la connexion</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Auth Background Animation -->
+        <div class="auth-background">
+            <div class="floating-shapes">
+                <div class="shape shape-1"></div>
+                <div class="shape shape-2"></div>
+                <div class="shape shape-3"></div>
+                <div class="shape shape-4"></div>
+                <div class="shape shape-5"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="app-container" class="app-container hidden">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <div class="header-left">
+                    <h1>🚀 Todo Pro</h1>
+                    <div class="user-greeting">
+                        <span id="user-greeting">Bonjour, <span id="user-name">Utilisateur</span> !</span>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="header-stats">
+                        <div class="stat-item">
+                            <span class="stat-number" id="completed-count">0</span>
+                            <span class="stat-label">Terminées</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number" id="pending-count">0</span>
+                            <span class="stat-label">En cours</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number" id="urgent-count">0</span>
+                            <span class="stat-label">Urgentes</span>
+                        </div>
+                    </div>
+                    <div class="user-menu">
+                        <button class="user-avatar" id="user-avatar-btn">
+                            <img id="user-avatar" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👤</text></svg>" alt="Avatar">
+                        </button>
+                        <div class="user-dropdown" id="user-dropdown">
+                            <div class="dropdown-header">
+                                <div class="user-info">
+                                    <div class="user-name" id="dropdown-user-name">Utilisateur</div>
+                                    <div class="user-email" id="dropdown-user-email">user@example.com</div>
+                                </div>
+                            </div>
+                            <div class="dropdown-divider"></div>
+                            <a href="#" class="dropdown-item" onclick="showProfile()">
+                                <span class="dropdown-icon">👤</span>
+                                Profil
+                            </a>
+                            <a href="#" class="dropdown-item" onclick="showSettings()">
+                                <span class="dropdown-icon">⚙️</span>
+                                Paramètres
+                            </a>
+                            <a href="#" class="dropdown-item" onclick="showStats()">
+                                <span class="dropdown-icon">📊</span>
+                                Statistiques
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a href="#" class="dropdown-item logout" onclick="logout()">
+                                <span class="dropdown-icon">🚪</span>
+                                Déconnexion
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="app-nav">
+            <div class="nav-tabs">
+                <button class="nav-tab active" data-tab="tasks">
+                    <span class="tab-icon">📋</span>
+                    <span class="tab-label">Mes Tâches</span>
+                </button>
+                <button class="nav-tab" data-tab="calendar">
+                    <span class="tab-icon">📅</span>
+                    <span class="tab-label">Calendrier</span>
+                </button>
+                <button class="nav-tab" data-tab="categories">
+                    <span class="tab-icon">🏷️</span>
+                    <span class="tab-label">Catégories</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="app-main">
+            <!-- Tasks Tab -->
+            <div id="tasks-tab" class="tab-content active">
+                <!-- Task Form -->
+                <div class="task-form-card">
+                    <h3>Nouvelle tâche</h3>
+                    <form id="task-form" class="task-form">
+                        <div class="form-row">
+                            <div class="form-group flex-2">
+                                <label for="task-title">Titre de la tâche</label>
+                                <input type="text" id="task-title" placeholder="Que devez-vous faire ?" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="task-category">Catégorie</label>
+                                <select id="task-category" required>
+                                    <option value="">Choisir...</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="task-priority">Priorité</label>
+                                <select id="task-priority">
+                                    <option value="1">Faible</option>
+                                    <option value="2">Moyenne</option>
+                                    <option value="3">Élevée</option>
+                                    <option value="4">Urgente</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="task-deadline">Échéance</label>
+                                <input type="date" id="task-deadline">
+                            </div>
+                            <div class="form-group">
+                                <button type="submit" class="add-task-btn">
+                                    <span class="btn-icon">➕</span>
+                                    Ajouter
+                                </button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="task-description">Description (optionnel)</label>
+                            <textarea id="task-description" placeholder="Détails de la tâche..." rows="2"></textarea>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Filters -->
+                <div class="filters-card">
+                    <div class="filters-header">
+                        <h3>Filtres</h3>
+                        <button class="clear-filters-btn" onclick="clearFilters()">Effacer</button>
+                    </div>
+                    <div class="filters-content">
+                        <div class="filter-group">
+                            <label>Catégories</label>
+                            <div class="category-filters" id="category-filters">
+                                <button class="filter-btn active" data-category="all">Toutes</button>
+                            </div>
+                        </div>
+                        <div class="filter-group">
+                            <label>Statut</label>
+                            <div class="status-filters">
+                                <button class="filter-btn active" data-status="all">Tous</button>
+                                <button class="filter-btn" data-status="pending">En cours</button>
+                                <button class="filter-btn" data-status="completed">Terminées</button>
+                            </div>
+                        </div>
+                        <div class="filter-group">
+                            <label>Priorité</label>
+                            <div class="priority-filters">
+                                <button class="filter-btn active" data-priority="all">Toutes</button>
+                                <button class="filter-btn priority-urgent" data-priority="4">Urgente</button>
+                                <button class="filter-btn priority-high" data-priority="3">Élevée</button>
+                                <button class="filter-btn priority-medium" data-priority="2">Moyenne</button>
+                                <button class="filter-btn priority-low" data-priority="1">Faible</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tasks List -->
+                <div class="tasks-section">
+                    <div class="section-header">
+                        <h3>Mes tâches</h3>
+                        <div class="view-controls">
+                            <button class="view-btn active" data-view="list">
+                                <span>📋</span> Liste
+                            </button>
+                            <button class="view-btn" data-view="grid">
+                                <span>⊞</span> Grille
+                            </button>
+                        </div>
+                    </div>
+                    <div id="tasks-container" class="tasks-container">
+                        <div class="empty-state" id="empty-state">
+                            <div class="empty-icon">🎉</div>
+                            <h3>Aucune tâche</h3>
+                            <p>Créez votre première tâche pour commencer !</p>
+                        </div>
+                    </div>
+                    <div class="tasks-pagination" id="tasks-pagination"></div>
+                </div>
+            </div>
+
+            <!-- Calendar Tab -->
+            <div id="calendar-tab" class="tab-content">
+                <div class="calendar-container">
+                    <div class="calendar-header">
+                        <div class="calendar-nav">
+                            <button class="nav-btn" id="prev-month">← Précédent</button>
+                            <h2 class="calendar-title" id="calendar-title">Janvier 2024</h2>
+                            <button class="nav-btn" id="next-month">Suivant →</button>
+                        </div>
+                        <div class="calendar-info">
+                            <div class="zoom-indicator" id="zoom-indicator">📅 Vue Mensuelle</div>
+                            <div class="calendar-help">🖱️ Molette pour zoomer</div>
+                        </div>
+                    </div>
+                    <div class="calendar-grid" id="calendar-grid"></div>
+                </div>
+            </div>
+
+            <!-- Categories Tab -->
+            <div id="categories-tab" class="tab-content">
+                <div class="categories-header">
+                    <h2>Gestion des catégories</h2>
+                    <button class="btn primary" onclick="showCreateCategoryModal()">
+                        <span>➕</span> Nouvelle catégorie
+                    </button>
+                </div>
+                <div id="categories-container" class="categories-container"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="modal-overlay" class="modal-overlay"></div>
+
+    <!-- Create Category Modal -->
+    <div id="create-category-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Nouvelle catégorie</h3>
+                <button class="modal-close" onclick="closeModal('create-category-modal')">&times;</button>
+            </div>
+            <form id="create-category-form">
+                <div class="form-group">
+                    <label for="category-name">Nom</label>
+                    <input type="text" id="category-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="category-icon">Icône</label>
+                    <div class="icon-selector">
+                        <input type="text" id="category-icon" value="📋" required>
+                        <div class="icon-presets">
+                            <button type="button" onclick="selectIcon('🚨')">🚨</button>
+                            <button type="button" onclick="selectIcon('📅')">📅</button>
+                            <button type="button" onclick="selectIcon('💼')">💼</button>
+                            <button type="button" onclick="selectIcon('👤')">👤</button>
+                            <button type="button" onclick="selectIcon('💻')">💻</button>
+                            <button type="button" onclick="selectIcon('🏥')">🏥</button>
+                            <button type="button" onclick="selectIcon('🎮')">🎮</button>
+                            <button type="button" onclick="selectIcon('📚')">📚</button>
+                            <button type="button" onclick="selectIcon('🏠')">🏠</button>
+                            <button type="button" onclick="selectIcon('🚗')">🚗</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="category-color">Couleur</label>
+                    <div class="color-selector">
+                        <input type="color" id="category-color" value="#6366f1">
+                        <div class="color-presets">
+                            <button type="button" class="color-preset" style="background-color: #ef4444" onclick="selectColor('#ef4444')"></button>
+                            <button type="button" class="color-preset" style="background-color: #f59e0b" onclick="selectColor('#f59e0b')"></button>
+                            <button type="button" class="color-preset" style="background-color: #10b981" onclick="selectColor('#10b981')"></button>
+                            <button type="button" class="color-preset" style="background-color: #3b82f6" onclick="selectColor('#3b82f6')"></button>
+                            <button type="button" class="color-preset" style="background-color: #8b5cf6" onclick="selectColor('#8b5cf6')"></button>
+                            <button type="button" class="color-preset" style="background-color: #ec4899" onclick="selectColor('#ec4899')"></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn secondary" onclick="closeModal('create-category-modal')">Annuler</button>
+                    <button type="submit" class="btn primary">Créer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="app.js"></script>
+</body>
+</html>
